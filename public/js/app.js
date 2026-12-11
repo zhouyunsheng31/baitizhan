@@ -272,15 +272,25 @@
   }
 
   /* ---------------- 渲染：热力图 ---------------- */
+  function heatWeeks() {
+    const el = $('#heatmap');
+    const width = (el && el.clientWidth) || Math.min(700, window.innerWidth - 56);
+    const gap = 3;
+    const target = 12;
+    return Math.max(14, Math.min(60, Math.round((width + gap) / (target + gap))));
+  }
+
   function renderHeatmap() {
     const el = $('#heatmap');
+    if (!el) return;
     el.innerHTML = '';
+    const weeks = heatWeeks();
     const today = new Date();
     const mondayOffset = (today.getDay() + 6) % 7;
     const thisMonday = addDays(today, -mondayOffset);
-    const start = addDays(thisMonday, -7 * 25); // 26 周
+    const start = addDays(thisMonday, -7 * (weeks - 1));
 
-    for (let i = 0; i < 26 * 7; i += 1) {
+    for (let i = 0; i < weeks * 7; i += 1) {
       const d = addDays(start, i);
       const key = ymd(d);
       const cell = document.createElement('span');
@@ -292,11 +302,43 @@
     }
   }
 
+  /* 接下来两周的复习安排（桌面端右侧填充） */
+  function renderPlanMini() {
+    const box = $('#planMini');
+    if (!box) return;
+    const rows = [];
+    const today = new Date();
+    let max = 1;
+    for (let i = 0; i < 14; i += 1) {
+      const d = addDays(today, i);
+      const key = ymd(d);
+      const n = state.questions.filter((q) => q.schedule.some((s) => s.due === key && !s.done)).length;
+      if (n > 0) {
+        rows.push({ key, n, label: `${d.getMonth() + 1}/${d.getDate()} 周${WEEK[d.getDay()]}` });
+        max = Math.max(max, n);
+      }
+    }
+    if (!rows.length) {
+      box.innerHTML = '<div class="plan-mini__title">接下来两周</div><div class="plan-empty">暂无复习安排，先去拍几张新题吧</div>';
+      return;
+    }
+    box.innerHTML = '<div class="plan-mini__title">接下来两周</div>' + rows
+      .slice(0, 6)
+      .map(
+        (r) =>
+          `<div class="plan-row"><span class="plan-row__d">${r.label}</span><span class="plan-row__bar"><i style="width:${
+            Math.round((r.n / max) * 100) + '%'
+          }"></i></span><span class="plan-row__n">${r.n} 道</span></div>`
+      )
+      .join('');
+  }
+
   function renderAll() {
     renderReviewCard();
     renderStats();
     renderCalendar();
     renderHeatmap();
+    renderPlanMini();
     updateAuthUI();
   }
 
@@ -644,6 +686,7 @@
     renderStats();
     renderCalendar();
     renderHeatmap();
+    renderPlanMini();
   }
 
   function finishReview() {
@@ -923,6 +966,12 @@
         if (e.key === 'ArrowRight' || e.key === ' ') answer(true);
         if (e.key === 'ArrowLeft') answer(false);
       }
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderHeatmap, 220);
     });
   }
 
