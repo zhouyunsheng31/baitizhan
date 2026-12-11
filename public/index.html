@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="indigo" data-mode="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>百题斩 · 拍照录题，按遗忘曲线复习</title>
+<meta name="description" content="百题斩：拍照上传错题，自动识别分区，按艾宾浩斯遗忘曲线编排复习计划。" />
+<meta name="theme-color" content="#fdf8ff" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300..900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/m3.css" />
+<script src="js/color.js"></script>
+<script>
+  (function () {
+    try {
+      var saved = JSON.parse(localStorage.getItem('btz.state.v1') || '{}');
+      var st = saved.settings || {};
+      window.BTZColor.apply(st.theme || 'indigo', st.mode === 'dark');
+    } catch (e) {
+      window.BTZColor.apply('indigo', false);
+    }
+  })();
+</script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M9.4 4h5.2l1.6 2.4H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.4a2 2 0 0 1 2-2h3.8L9.4 4Zm2.6 12.2a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2Zm0-1.8a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6Z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c.9 0 1.6-.7 1.6-1.6 0-.42-.16-.8-.42-1.08-.26-.28-.4-.64-.4-1.02 0-.9.72-1.6 1.6-1.6h1.92A4.7 4.7 0 0 0 21 11.1C21 6.7 17 3 12 3Zm-5 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm2.5-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm2.5 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m9.2 16.6-4-4L3.8 14l5.4 5.4 11-11L18.8 7 9.2 16.6Z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5.9 15.1 12 9 18.1l1.4 1.4L18 12l-7.6-7.5L9 5.9Z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M11 16.5h2V9.9l3.1 3.1 1.4-1.4L12 6l-5.5 5.6 1.4 1.4L11 9.9v6.6ZM5 19h14v2H5v-2Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5 13.9 8.6 20 10.5 13.9 12.4 12 18.5 10.1 12.4 4 10.5 10.1 8.6 12 2.5Zm7 11 .9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm13 8H4v10h16V10ZM4 6v2h16V6H4Z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-.7-9.95A6.5 6.5 0 0 1 18.9 10.6 4.5 4.5 0 0 1 18 19H7Zm0-2h11a2.5 2.5 0 0 0 .4-4.97l-1.6-.26-.24-1.6A4.5 4.5 0 0 0 8.4 9.6l-.4 1.6-1.6.2A3 3 0 0 0 7 17Z"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M12 5V1.8L6.8 7 12 12.2V8.4a5.6 5.6 0 1 1-5.5 6.8H4.3A7.6 7.6 0 1 0 12 5Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 64 64"><path d="M6 44c8-14 22-22 40-24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M40 12l8 8-9 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Z"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><span>斩</span></div>
+      <div class="brand-text">
+        <h1>百题斩</h1>
+        <p>拍照录题 · 遗忘曲线复习</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="切换颜色主题">
+        <svg class="ic"><use href="#i-palette" /></svg>
+      </button>
+
+      <div class="auth-wrap">
+        <button class="btn btn--tonal auth-btn" id="authBtn">
+          <svg class="ic"><use href="#i-person" /></svg>
+          <span class="auth-btn__label">登录 / 注册</span>
+        </button>
+        <div class="auth-hint" id="authHint" hidden>
+          <button class="auth-hint__close" id="authHintClose" aria-label="关闭提示"><svg class="ic"><use href="#i-close" /></svg></button>
+          <div class="auth-hint__bubble">登录后题目和进度会自动保存到云端</div>
+          <svg class="auth-hint__arrow" viewBox="0 0 64 64"><use href="#i-arrow" /></svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- 今日复习 -->
+    <section class="hero">
+      <div class="review-card" id="reviewCard">
+        <div class="review-card__orb"></div>
+        <div class="review-card__head">
+          <div class="review-card__eyebrow">
+            <span class="live-dot"></span>
+            <span id="reviewDate">今日复习</span>
+          </div>
+          <button class="btn btn--text btn--sm" id="startReviewBtn">
+            <span>开始复习</span>
+            <svg class="ic"><use href="#i-chevron" /></svg>
+          </button>
+        </div>
+
+        <div class="review-card__main">
+          <div class="review-card__count">
+            <span class="num" id="reviewCount">0</span>
+            <span class="unit">道题</span>
+          </div>
+          <div class="review-card__types" id="reviewTypes"></div>
+        </div>
+
+        <ul class="review-card__list" id="reviewPreview"></ul>
+
+        <div class="review-card__foot">
+          <div class="meter"><i id="reviewMeter"></i></div>
+          <span id="reviewFootText">今天还没有复习记录</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 拍照录题 -->
+    <section class="capture">
+      <div class="capture-card" id="captureCard">
+        <div class="capture-card__visual">
+          <div class="camera-squircle">
+            <svg class="ic"><use href="#i-camera" /></svg>
+          </div>
+          <span class="capture-card__badge">OCR</span>
+        </div>
+        <div class="capture-card__body">
+          <h2>拍下今天新做的题</h2>
+          <p>自动识别题目、按题型分区，并按遗忘曲线排好复习日</p>
+        </div>
+        <div class="capture-card__actions">
+          <button class="btn btn--filled" id="captureBtn">
+            <svg class="ic"><use href="#i-camera" /></svg>
+            <span>拍照 / 选图</span>
+          </button>
+          <button class="btn btn--text btn--sm" id="demoBtn">先看示例</button>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" capture="environment" hidden />
+      </div>
+
+      <!-- 扫描中 -->
+      <div class="scan-panel" id="scanPanel" hidden>
+        <div class="scan-panel__stage">
+          <div class="scan-canvas" id="scanCanvas">
+            <img id="scanImage" alt="正在识别的题目图片" />
+            <div class="scan-beam"></div>
+            <div class="scan-corner scan-corner--tl"></div>
+            <div class="scan-corner scan-corner--tr"></div>
+            <div class="scan-corner scan-corner--bl"></div>
+            <div class="scan-corner scan-corner--br"></div>
+            <div class="scan-boxes" id="scanBoxes"></div>
+          </div>
+          <div class="scan-steps" id="scanSteps">
+            <div class="scan-step" data-step="0"><span class="scan-step__dot"></span>上传图片</div>
+            <div class="scan-step" data-step="1"><span class="scan-step__dot"></span>OCR 识别文字</div>
+            <div class="scan-step" data-step="2"><span class="scan-step__dot"></span>切分题目与题型</div>
+            <div class="scan-step" data-step="3"><span class="scan-step__dot"></span>编排复习计划</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 识别结果 -->
+      <div class="result-panel" id="resultPanel" hidden>
+        <div class="result-panel__head">
+          <div>
+            <h2 id="resultTitle">识别到 0 道题</h2>
+            <p id="resultSub">确认后会自动排期</p>
+          </div>
+          <button class="icon-btn" id="resultClose" aria-label="关闭"><svg class="ic"><use href="#i-close" /></svg></button>
+        </div>
+        <ul class="q-list" id="qList"></ul>
+        <div class="result-panel__foot">
+          <label class="check-all">
+            <input type="checkbox" id="checkAll" checked />
+            <span>全选</span>
+          </label>
+          <button class="btn btn--filled" id="confirmBtn">加入复习计划</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 数据条 -->
+    <section class="stats">
+      <div class="stat">
+        <span class="stat__num" id="statStreak">0</span>
+        <span class="stat__label">连续学习（天）</span>
+      </div>
+      <div class="stat">
+        <span class="stat__num" id="statTotal">0</span>
+        <span class="stat__label">累计题目</span>
+      </div>
+      <div class="stat">
+        <span class="stat__num" id="statMastered">0</span>
+        <span class="stat__label">已掌握</span>
+      </div>
+      <div class="stat">
+        <span class="stat__num" id="statToday">0</span>
+        <span class="stat__label">今日已复习</span>
+      </div>
+    </section>
+
+    <!-- 日历 -->
+    <section class="calendar">
+      <div class="card cal-card">
+        <header class="cal-head">
+          <div class="cal-head__title">
+            <h2>复习日历</h2>
+            <p>实心点 = 当天有复习计划 · 色块深浅 = 学习量</p>
+          </div>
+          <div class="cal-nav">
+            <button class="icon-btn icon-btn--sm" id="calPrev" aria-label="上个月"><svg class="ic ic--flip"><use href="#i-chevron" /></svg></button>
+            <span class="cal-nav__label" id="calLabel">2026年12月</span>
+            <button class="icon-btn icon-btn--sm" id="calNext" aria-label="下个月"><svg class="ic"><use href="#i-chevron" /></svg></button>
+          </div>
+        </header>
+
+        <div class="cal-week">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+
+        <div class="heat">
+          <div class="heat__head">
+            <span>近 26 周学习强度</span>
+            <span class="heat__legend">
+              <i>少</i>
+              <b class="h0"></b><b class="h1"></b><b class="h2"></b><b class="h3"></b><b class="h4"></b>
+              <i>多</i>
+            </span>
+          </div>
+          <div class="heatmap" id="heatmap"></div>
+        </div>
+      </div>
+
+      <div class="day-detail" id="dayDetail" hidden>
+        <div class="day-detail__head">
+          <h3 id="dayDetailTitle">12月11日</h3>
+          <button class="icon-btn icon-btn--sm" id="dayDetailClose" aria-label="关闭"><svg class="ic"><use href="#i-close" /></svg></button>
+        </div>
+        <div class="day-detail__body" id="dayDetailBody"></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>百题斩 · 按 1 / 2 / 4 / 7 / 15 / 30 天的间隔重复，把短期记忆变成长期记忆。</p>
+      <p class="foot__dim">题目数据保存在本机浏览器；登录后可同步到云端。</p>
+    </footer>
+  </main>
+</div>
+
+<!-- 主题面板 -->
+<div class="scrim" id="scrim" hidden></div>
+
+<section class="sheet" id="themeSheet" hidden aria-label="颜色主题">
+  <header class="sheet__head">
+    <h2>挑一个颜色主题</h2>
+    <button class="icon-btn" data-close="themeSheet" aria-label="关闭"><svg class="ic"><use href="#i-close" /></svg></button>
+  </header>
+  <div class="mode-switch" id="modeSwitch">
+    <button class="mode-switch__btn" data-mode="light">浅色</button>
+    <button class="mode-switch__btn" data-mode="dark">深色</button>
+  </div>
+  <div class="theme-grid" id="themeGrid"></div>
+</section>
+
+<!-- 登录注册 -->
+<section class="sheet" id="authSheet" hidden aria-label="登录注册">
+  <header class="sheet__head">
+    <h2 id="authTitle">登录百题斩</h2>
+    <button class="icon-btn" data-close="authSheet" aria-label="关闭"><svg class="ic"><use href="#i-close" /></svg></button>
+  </header>
+  <div class="tabs" id="authTabs">
+    <button class="tabs__btn is-active" data-auth="login">登录</button>
+    <button class="tabs__btn" data-auth="register">注册</button>
+  </div>
+  <form class="auth-form" id="authForm" autocomplete="on">
+    <label class="field">
+      <span>用户名</span>
+      <input type="text" name="name" id="authName" placeholder="2-24 位，用于跨设备同步" autocomplete="username" />
+    </label>
+    <label class="field">
+      <span>密码</span>
+      <input type="password" name="password" id="authPassword" placeholder="至少 6 位" autocomplete="current-password" />
+    </label>
+    <p class="auth-form__msg" id="authMsg"></p>
+    <button class="btn btn--filled btn--block" type="submit" id="authSubmit">登录</button>
+    <p class="auth-form__tip" id="authTip">登录后，本机的题目会合并到云端账号。</p>
+  </form>
+</section>
+
+<!-- 复习全屏 -->
+<section class="review-overlay" id="reviewOverlay" hidden aria-label="复习">
+  <header class="review-overlay__head">
+    <button class="icon-btn" id="reviewExit" aria-label="退出复习"><svg class="ic"><use href="#i-close" /></svg></button>
+    <div class="review-overlay__progress">
+      <span id="reviewProgressText">1 / 0</span>
+      <div class="meter meter--onprimary"><i id="reviewProgressMeter"></i></div>
+    </div>
+  </header>
+
+  <div class="review-stage">
+    <div class="review-card-big" id="reviewCardBig">
+      <span class="review-card-big__type" id="reviewQType">选择题</span>
+      <p class="review-card-big__text" id="reviewQText"></p>
+      <div class="review-card-big__meta" id="reviewQMeta"></div>
+    </div>
+
+    <p class="review-hint">先在脑子里回想一遍，再决定记没记住</p>
+
+    <div class="review-actions">
+      <button class="review-action review-action--bad" id="reviewBad">
+        <span class="review-action__em">😑</span>
+        <span>没记住</span>
+      </button>
+      <button class="review-action review-action--good" id="reviewGood">
+        <span class="review-action__em">🙂</span>
+        <span>记住了</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="review-done" id="reviewDone" hidden>
+    <div class="review-done__badge"><svg class="ic"><use href="#i-check" /></svg></div>
+    <h2>今天的复习完成了</h2>
+    <p id="reviewDoneText">干得漂亮，明天再来。</p>
+    <button class="btn btn--filled" id="reviewDoneBtn">回到首页</button>
+  </div>
+</section>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

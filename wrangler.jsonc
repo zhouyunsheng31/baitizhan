@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "baitizhan",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "b4f8795fe0b24b4796d01eb222affcde"
+    }
+  ],
+  "vars": {
+    "OCR_MODEL": "unlimited-ocr-2",
+    "OCR_ENDPOINT": "https://qianfan.baidubce.com/v2/chat/completions",
+    "APP_NAME": "百题斩"
+  }
+}
